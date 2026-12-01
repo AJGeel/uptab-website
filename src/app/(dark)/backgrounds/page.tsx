@@ -2,6 +2,7 @@ import { ViewTransition } from "react";
 
 import { externalUrls } from "@/config";
 import { getCatalogue } from "@/features/backgrounds/api/get-catalogue";
+import { sampleAccent } from "@/features/backgrounds/api/sample-accent";
 import { Gallery } from "@/features/backgrounds/components/Gallery";
 import { plural } from "@/utils/plural";
 
@@ -9,6 +10,16 @@ const gutter = "mx-auto w-full max-w-310 px-[clamp(1rem,4vw,2rem)]";
 
 const Page = async () => {
   const catalogue = await getCatalogue();
+  // Static page, so this runs once at build time, while the renditions are on disk
+  const accents = Object.fromEntries(
+    await Promise.all(
+      catalogue.images.map(async (image) => {
+        const { accent: { light, dark } } = await sampleAccent(image);
+
+        return [image.id, { light, dark }] as const;
+      })
+    )
+  );
 
   return (
     <ViewTransition default="page-fade">
@@ -24,7 +35,7 @@ const Page = async () => {
       </header>
 
       <main className="flex flex-col gap-[clamp(2.5rem,5vw,4rem)] pt-[clamp(2.5rem,5vw,4rem)]">
-        <Gallery catalogue={catalogue} />
+        <Gallery catalogue={catalogue} accents={accents} />
 
         <section className={`${gutter} grid grid-cols-[repeat(auto-fit,minmax(min(100%,320px),1fr))] gap-5`}>
           <div className="flex flex-col gap-2.5 rounded-[28px] border-2 border-dashed border-[#2e3d52] p-8">
