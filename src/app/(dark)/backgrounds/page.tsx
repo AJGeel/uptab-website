@@ -2,23 +2,20 @@ import { ViewTransition } from "react";
 
 import { externalUrls } from "@/config";
 import { getCatalogue } from "@/features/backgrounds/api/get-catalogue";
-import { sampleAccent } from "@/features/backgrounds/api/sample-accent";
 import { Gallery } from "@/features/backgrounds/components/Gallery";
+import { photoAccent } from "@/features/backgrounds/utils/photo-accent";
 import { plural } from "@/utils/plural";
 
 const gutter = "mx-auto w-full max-w-310 px-[clamp(1rem,4vw,2rem)]";
 
 const Page = async () => {
   const catalogue = await getCatalogue();
-  // Static page, so this runs once at build time, while the renditions are on disk
   const accents = Object.fromEntries(
-    await Promise.all(
-      catalogue.images.map(async (image) => {
-        const { accent: { light, dark } } = await sampleAccent(image);
+    catalogue.images.map((image) => {
+      const { light, dark } = photoAccent(image).accent;
 
-        return [image.id, { light, dark }] as const;
-      })
-    )
+      return [image.id, { light, dark }] as const;
+    })
   );
 
   return (

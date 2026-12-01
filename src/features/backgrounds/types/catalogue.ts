@@ -39,6 +39,13 @@ export type BackgroundImage = {
   /** Up to three vivid colours of the photo as "#rrggbb", most prominent first. Empty for a monochrome photo. */
   palette: string[];
   /**
+   * The photo's most striking colour as "#rrggbb", for an accent colour in
+   * UpTab's interface: its subject rather than its backdrop, so the brick or
+   * the sunset rather than the sky. null for a monochrome photo. Missing in
+   * catalogues from before it existed.
+   */
+  accent?: string | null;
+  /**
    * Whether the top-left of the photo is "light" (it takes dark text) or "dark"
    * (it takes white text). Extensions that don't know it treat photos as light.
    */

@@ -1,10 +1,10 @@
 import { cardClass } from "@/features/admin/components/ui/card";
 import { getCatalogue } from "@/features/backgrounds/api/get-catalogue";
-import { sampleAccent } from "@/features/backgrounds/api/sample-accent";
 import { AccentPreview } from "@/features/backgrounds/components/AccentPreview";
 import type { BackgroundImage } from "@/features/backgrounds/types/catalogue";
 import { type Accent, accentForHue, uptabAccent } from "@/features/backgrounds/utils/accent";
-import { contrast, formatOklch, type Oklch, oklchToHex, rgbToOklch } from "@/features/backgrounds/utils/oklch";
+import { contrast, formatOklch, hexToOklch, type Oklch, oklchToHex } from "@/features/backgrounds/utils/oklch";
+import { photoAccent } from "@/features/backgrounds/utils/photo-accent";
 import { UPTAB_ACCENTS } from "@/features/backgrounds/utils/uptab-accents";
 import { cn } from "@/utils/cn";
 
@@ -48,13 +48,6 @@ const HAND_PICKS = { ...TUNED_PICKS, ...HOLDOUT_PICKS };
 /** Within this many degrees of hue, the algorithm agrees with the hand pick. */
 const AGREEMENT = 25;
 
-const hexToOklch = (hex: string) =>
-  rgbToOklch({
-    r: parseInt(hex.slice(1, 3), 16),
-    g: parseInt(hex.slice(3, 5), 16),
-    b: parseInt(hex.slice(5, 7), 16),
-  });
-
 const hueDistance = (a: number, b: number) => Math.min(Math.abs(a - b), 360 - Math.abs(a - b));
 
 type Row = {
@@ -65,8 +58,8 @@ type Row = {
   agrees?: boolean;
 };
 
-const analyse = async (image: BackgroundImage): Promise<Row> => {
-  const { sample, accent } = await sampleAccent(image);
+const analyse = (image: BackgroundImage): Row => {
+  const { color: sample, accent } = photoAccent(image);
   const row: Row = { image, sample, accent };
 
   if (!(image.id in HAND_PICKS)) {
@@ -142,7 +135,7 @@ const PhotoRow = ({ row }: { row: Row }) => (
 /** Accent colours picked from every photo, shown the way UpTab would use them. */
 export const AccentsOverview = async () => {
   const catalogue = await getCatalogue();
-  const rows = await Promise.all(catalogue.images.filter((image) => image.thumbnail).map(analyse));
+  const rows = catalogue.images.map(analyse);
   const score = (picks: Record<string, string | null>, colourful: boolean) => {
     const checked = rows.filter((row) => row.image.id in picks && (picks[row.image.id] !== null) === colourful);
 

@@ -83,3 +83,10 @@ export const contrast = (one: Oklch, other: Oklch) => {
 
   return (light + 0.05) / (dark + 0.05);
 };
+
+export const hexToOklch = (hex: string) =>
+  rgbToOklch({
+    r: parseInt(hex.slice(1, 3), 16),
+    g: parseInt(hex.slice(3, 5), 16),
+    b: parseInt(hex.slice(5, 7), 16),
+  });
