@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 
-import { type AccentMode, SURFACES } from "@/features/backgrounds/utils/accent";
+import type { AccentMode } from "@/features/backgrounds/utils/accent";
 import { contrast, formatOklch } from "@/features/backgrounds/utils/oklch";
 import { cn } from "@/utils/cn";
 
@@ -27,11 +27,12 @@ export const AccentPreview = ({
   /** Contrast ratios under the preview, for checking colours rather than showing them off. */
   showRatios?: boolean;
 }) => {
-  const { surface, text } = SURFACES[theme];
+  const { surface, ink, line } = mode.neutrals;
   const fill = formatOklch(mode.fill);
   const style = {
     "--surface": formatOklch(surface),
-    "--text": formatOklch(text),
+    "--text": formatOklch(ink),
+    "--line": formatOklch(line),
     "--fill": fill,
     "--on-fill": formatOklch(mode.onFill),
     "--link": formatOklch(mode.text),
@@ -50,10 +51,10 @@ export const AccentPreview = ({
       </div>
       <div className="rounded-lg bg-(--tint) px-2.5 py-1.5 text-(--strong)">Open in new tab</div>
       <div className="flex items-center gap-2">
-        <span className="flex-1 rounded-lg border border-current/15 px-2.5 py-1 opacity-80 ring-2 ring-(--fill)">
+        <span className="flex-1 rounded-lg border border-(--line) px-2.5 py-1 opacity-80 ring-2 ring-(--fill)">
           Search bookmarks
         </span>
-        <span className="h-1.5 w-12 overflow-hidden rounded-full bg-current/10">
+        <span className="h-1.5 w-12 overflow-hidden rounded-full bg-(--line)">
           <span className="block h-full w-2/3 rounded-full bg-(--fill)" />
         </span>
       </div>

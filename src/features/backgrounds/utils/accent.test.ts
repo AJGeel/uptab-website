@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { accentForColour, accentForHue, pickAccent, SURFACES } from "./accent";
+import { accentForColour, accentForHue, pickAccent } from "./accent";
 import { contrast, oklchToHex, rgbToOklch } from "./oklch";
 import { UPTAB_ACCENTS } from "./uptab-accents";
 
@@ -39,8 +39,22 @@ describe("accent", () => {
 
     expect(oklchToHex(light.fill)).toBe("#e690a6");
     expect(light.onFill.l).toBeLessThan(0.5);
-    expect(contrast(light.text, SURFACES.light.surface)).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(dark.text, SURFACES.dark.surface)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(light.text, light.neutrals.surface)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(dark.text, dark.neutrals.surface)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("leans the dark theme's greys most of the way to the photo's hue, keeping their lightness", () => {
+    const { light, dark } = accentForColour({ l: 0.6, c: 0.12, h: 40 });
+
+    const fromWarm = (hue: number) => Math.min(Math.abs(hue - 40), 360 - Math.abs(hue - 40));
+
+    expect(dark.neutrals.surface.l).toBe(0.28);
+    // Most of the way from UpTab's blue (264°) to the photo's 40°, not all of it
+    expect(fromWarm(dark.neutrals.surface.h)).toBeGreaterThan(0);
+    expect(fromWarm(dark.neutrals.surface.h)).toBeLessThan(fromWarm(264) / 2);
+    expect(fromWarm(dark.neutrals.line.h)).toBeLessThan(fromWarm(264) / 2);
+    expect(light.neutrals.line.h).toBe(264);
+    expect(accentForHue(40).dark.neutrals.surface.h).toBe(264);
   });
 
   it("brightens a colour too dark to show as a fill", () => {

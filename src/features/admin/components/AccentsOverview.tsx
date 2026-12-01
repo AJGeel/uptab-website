@@ -3,7 +3,7 @@ import { getCatalogue } from "@/features/backgrounds/api/get-catalogue";
 import { sampleAccent } from "@/features/backgrounds/api/sample-accent";
 import { AccentPreview } from "@/features/backgrounds/components/AccentPreview";
 import type { BackgroundImage } from "@/features/backgrounds/types/catalogue";
-import { type Accent, accentForHue, SURFACES, uptabAccent } from "@/features/backgrounds/utils/accent";
+import { type Accent, accentForHue, uptabAccent } from "@/features/backgrounds/utils/accent";
 import { contrast, formatOklch, type Oklch, oklchToHex, rgbToOklch } from "@/features/backgrounds/utils/oklch";
 import { UPTAB_ACCENTS } from "@/features/backgrounds/utils/uptab-accents";
 import { cn } from "@/utils/cn";
@@ -153,7 +153,7 @@ export const AccentsOverview = async () => {
   const clamped = coloured.filter((row) => row.accent.light.fill.l !== row.sample!.l).length;
   const darkOnFill = coloured.filter((row) => row.accent.light.onFill.l < 0.5).length;
   const faint = (theme: "light" | "dark") =>
-    coloured.filter((row) => contrast(row.accent[theme].fill, SURFACES[theme].surface) < 3).length;
+    coloured.filter((row) => contrast(row.accent[theme].fill, row.accent[theme].neutrals.surface) < 3).length;
 
   return (
     <>

@@ -1,3 +1,4 @@
+import { type Neutrals, neutralsFor } from "./neutrals";
 import { contrast, fitGamut, type Oklch, rgbToOklch } from "./oklch";
 import { toOklch, UPTAB_ACCENTS, type UptabAccent } from "./uptab-accents";
 
@@ -123,6 +124,8 @@ export type AccentMode = {
   text: Oklch;
   /** Highlighted menu items and chips: 800 light, 300 dark. */
   strongText: Oklch;
+  /** The greys the accent sits among. */
+  neutrals: Neutrals;
 };
 
 export type Accent = { ramp: Ramp; light: AccentMode; dark: AccentMode };
@@ -130,12 +133,6 @@ export type Accent = { ramp: Ramp; light: AccentMode; dark: AccentMode };
 export type PhotoAccent = Pick<Accent, "light" | "dark">;
 
 const WHITE = rgbToOklch({ r: 255, g: 255, b: 255 });
-
-/** UpTab's surfaces and text, from its tailwind.css. */
-export const SURFACES = {
-  light: { surface: WHITE, text: rgbToOklch({ r: 0x02, g: 0x0e, b: 0x2c }) },
-  dark: { surface: { l: 0.28, c: 0.017, h: 264 }, text: { l: 0.96, c: 0.006, h: 264 } },
-} satisfies Record<string, { surface: Oklch; text: Oklch }>;
 
 /** Light and dark modes of one of UpTab's own accents, exactly as tailwind.css has them. */
 export const uptabAccent = (accent: UptabAccent): Accent => {
@@ -146,12 +143,13 @@ export const uptabAccent = (accent: UptabAccent): Accent => {
 
   return {
     ramp,
-    light: { fill: ramp[500], onFill, text: ramp[600], strongText: ramp[800] },
+    light: { fill: ramp[500], onFill, text: ramp[600], strongText: ramp[800], neutrals: neutralsFor("light") },
     dark: {
       fill: accent.dark500 ? toOklch(accent.dark500) : ramp[500],
       onFill: accent.darkOnAccent ? toOklch(accent.darkOnAccent) : onFill,
       text: ramp[300],
       strongText: ramp[300],
+      neutrals: neutralsFor("dark"),
     },
   };
 };
@@ -214,8 +212,20 @@ export const accentForHue = (hue: number): Accent => {
 
   return {
     ramp,
-    light: { fill: ramp[500], onFill: onFillFor(ramp[500]), text: ramp[600], strongText: ramp[800] },
-    dark: { fill: darkFill, onFill: onFillFor(darkFill), text: ramp[300], strongText: ramp[300] },
+    light: {
+      fill: ramp[500],
+      onFill: onFillFor(ramp[500]),
+      text: ramp[600],
+      strongText: ramp[800],
+      neutrals: neutralsFor("light"),
+    },
+    dark: {
+      fill: darkFill,
+      onFill: onFillFor(darkFill),
+      text: ramp[300],
+      strongText: ramp[300],
+      neutrals: neutralsFor("dark"),
+    },
   };
 };
 
@@ -242,7 +252,8 @@ const readableOn = (color: Oklch, surface: Oklch): Oklch => {
 /**
  * An accent that is the photo's own colour: the fill is the colour itself,
  * and the rest of the ramp is UpTab's for that hue, as muted as the colour
- * is. Text in it gets just dark or light enough to read.
+ * is. Text in it gets just dark or light enough to read. The dark theme's
+ * greys lean to the same hue.
  */
 export const accentForColour = (color: Oklch): Accent => {
   const { ramp: hueRamp } = accentForHue(color.h);
@@ -257,7 +268,8 @@ export const accentForColour = (color: Oklch): Accent => {
       step === 500 ? fill : fitGamut({ ...hueRamp[step], c: hueRamp[step].c * vividness }),
     ])
   ) as Ramp;
-  const { light, dark } = SURFACES;
+  const light = neutralsFor("light");
+  const dark = neutralsFor("dark", color.h);
   const darkText = readableOn(ramp[300], dark.surface);
 
   return {
@@ -267,7 +279,8 @@ export const accentForColour = (color: Oklch): Accent => {
       onFill: onFillFor(fill),
       text: readableOn(ramp[600], light.surface),
       strongText: readableOn(ramp[800], light.surface),
+      neutrals: light,
     },
-    dark: { fill, onFill: onFillFor(fill), text: darkText, strongText: darkText },
+    dark: { fill, onFill: onFillFor(fill), text: darkText, strongText: darkText, neutrals: dark },
   };
 };
