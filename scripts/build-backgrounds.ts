@@ -202,7 +202,7 @@ const main = async () => {
         try {
           built.push(await buildImage(entry, baseUrl, cache));
         } catch (error) {
-          throw new Error(`Couldn't encode ${entry.id} (${entry.file}): ${error}`);
+          throw new Error(`Couldn't encode ${entry.id} (${entry.file}): ${error}`, { cause: error });
         }
       }
 

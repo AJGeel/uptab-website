@@ -17,7 +17,8 @@ export const getChangelogContents = async () => {
     return content;
   } catch (error) {
     throw new Error(
-      `Something went wrong trying to get the changelog contents: ${error}`
+      `Something went wrong trying to get the changelog contents: ${error}`,
+      { cause: error }
     );
   }
 };

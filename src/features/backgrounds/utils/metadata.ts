@@ -81,7 +81,7 @@ const parseJson = (json: string): unknown => {
   try {
     return JSON.parse(json);
   } catch (error) {
-    throw new Error(`backgrounds.json is not valid JSON: ${error}`);
+    throw new Error(`backgrounds.json is not valid JSON: ${error}`, { cause: error });
   }
 };
 
