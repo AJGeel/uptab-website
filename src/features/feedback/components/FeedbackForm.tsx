@@ -79,7 +79,7 @@ export const FeedbackForm = () => {
     setFailed(false);
     setPhase("sending");
 
-    let ok = false;
+    let ok: boolean;
 
     try {
       ({ ok } = await submitFeedback({

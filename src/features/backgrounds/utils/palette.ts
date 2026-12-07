@@ -25,7 +25,7 @@ export const extractPalette = (pixels: Uint8Array, count = 3): string[] => {
       continue;
     }
 
-    let hue = 0;
+    let hue: number;
 
     if (max === r) {
       hue = ((g - b) / delta + 6) % 6;

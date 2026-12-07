@@ -8,7 +8,8 @@ export const getCatalogue = async (): Promise<Catalogue> => {
     return JSON.parse(await readFile(CATALOGUE_FILE, "utf8"));
   } catch (error) {
     throw new Error(
-      `Unable to read the backgrounds catalogue, run \`bun run backgrounds\` first: ${error}`
+      `Unable to read the backgrounds catalogue, run \`bun run backgrounds\` first: ${error}`,
+      { cause: error }
     );
   }
 };
