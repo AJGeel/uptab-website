@@ -45,7 +45,7 @@
     "eslint-plugin-tailwindcss": "^4.4.0",
     "picocolors": "^1.1.1",
     "postcss": "^8.5.30",
-    "sharp": "^0.35.5",
+    "sharp": "^0.35.6",
     "tailwindcss": "^4.3.3",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.71.2",
