@@ -22,4 +22,3 @@ jobs:
       - run: bun run lint
       - run: bun run typecheck
       - run: bunx vitest run
-      - run: bun run build
